@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>25:00 | 몰입 시작 🍅</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'Noto Sans KR', 'sans-serif'],
+                    },
+                    colors: {
+                        // 각 테마별 부드러운 다크/라이트 모드 배경 정의
+                        focus: {
+                            light: '#FFF1F2',
+                            dark: '#1F1214',
+                            accent: '#F43F5E',
+                            accentHover: '#E11D48'
+                        },
+                        short: {
+                            light: '#ECFDF5',
+                            dark: '#061C15',
+                            accent: '#10B981',
+                            accentHover: '#059669'
+                        },
+                        long: {
+                            light: '#F0F9FF',
+                            dark: '#081D2D',
+                            accent: '#0EA5E9',
+                            accentHover: '#0284C7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts 및 FontAwesome 아이콘 로드 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* CSS 기반 부드러운 색상 전이 및 발광 효과 */
+        body {
+            font-family: 'Poppins', 'Noto Sans KR', sans-serif;
+            transition: background-color 0.6s cubic-bezier(0.4, 0, 0.2, 1), color 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .glass-panel {
+            background-wrap: blur(16px);
+            backdrop-filter: blur(16px);
+            transition: all 0.5s ease;
+        }
+
+        /* SVG 원형 타이머 애니메이션 효과 */
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* 커스텀 부드러운 스위치 및 버튼 스타일링 */
+        .btn-bounce {
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.3s;
+        }
+        .btn-bounce:active {
+            transform: scale(0.92);
+        }
+        .btn-bounce:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 애니메이션 처리용 키프레임 */
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.15; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(1.03); }
+        }
+        .glow-pulse {
+            animation: pulse-glow 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-[#0B0F19] text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- 상단 헤더 / 네비게이션 바 -->
+    <header class="w-full max-w-5xl mx-auto px-6 py-5 flex justify-between items-center z-10">
+        <div class="flex items-center space-x-3">
+            <div id="logo-icon" class="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-500 transition-colors duration-500">
+                <i class="fa-solid var(--mode-icon, fa-tomato) text-xl">🍅</i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-slate-100 to-slate-300 bg-clip-text text-transparent dark:from-slate-100 dark:to-slate-400">
+                    PomoFlow
+                </h1>
+                <p class="text-xs text-slate-400 font-light">나만의 몰입 비결</p>
+            </div>
+        </div>
+
+        <!-- 톱니바퀴 우측 설정 및 다크모드/라이트모드 토글 그룹 -->
+        <div class="flex items-center space-x-3">
+            <!-- 테마 전환 버튼 -->
+            <button id="theme-toggle" class="w-10 h-10 rounded-xl bg-slate-800/80 dark:bg-slate-800/80 hover:bg-slate-700/80 text-amber-400 dark:text-indigo-300 flex items-center justify-center border border-slate-700/50 shadow-md transition-all duration-300 btn-bounce" title="테마 변경">
+                <i class="fa-solid fa-moon text-lg dark:hidden"></i>
+                <i class="fa-solid fa-sun text-lg hidden dark:block text-amber-400"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 메인 대시보드 레이아웃 -->
+    <main class="w-full max-w-5xl mx-auto px-4 md:px-6 flex-grow flex flex-col lg:flex-row gap-8 items-center justify-center py-6">
+        
+        <!-- 왼쪽 열: 뽀모도로 타이머 인터페이스 -->
+        <section class="w-full lg:w-[55%] flex flex-col items-center justify-center">
+            
+            <!-- 모드 탭 셀렉터 -->
+            <div class="w-full max-w-md bg-slate-900/60 dark:bg-slate-950/40 p-1.5 rounded-2xl border border-slate-800/80 flex justify-between mb-8 shadow-inner">
+                <button onclick="switchMode('focus')" id="tab-focus" class="flex-1 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2 text-rose-500 bg-rose-500/10 shadow-sm border border-rose-500/20">
+                    <i class="fa-solid fa-brain"></i> 집중 (25분)
+                </button>
+                <button onclick="switchMode('short')" id="tab-short" class="flex-1 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200">
+                    <i class="fa-solid fa-mug-hot"></i> 짧은 휴식 (5분)
+                </button>
+                <button onclick="switchMode('long')" id="tab-long" class="flex-1 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200">
+                    <i class="fa-solid fa-couch"></i> 긴 휴식 (15분)
+                </button>
+            </div>
+
+            <!-- SVG 원형 프로그레스 바 타이머 -->
+            <div class="relative w-64 h-64 md:w-80 md:h-80 flex items-center justify-center mb-8">
+                <!-- 활성화 모드에 따른 발광 외부 글로우 원 -->
+                <div id="glow-indicator" class="absolute inset-0 rounded-full transition-all duration-500 glow-pulse bg-rose-500/10 blur-xl"></div>
+                
+                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 240 240">
+                    <!-- 배경 원 -->
+                    <circle 
+                        cx="120" 
+                        cy="120" 
+                        r="105" 
+                        class="stroke-slate-800/50 dark:stroke-slate-800/50" 
+                        stroke-width="8" 
+                        fill="transparent" 
+                    />
+                    <!-- 진척도를 표시하는 전경 원 -->
+                    <circle 
+                        id="progress-circle"
+                        cx="120" 
+                        cy="120" 
+                        r="105" 
+                        class="progress-ring__circle stroke-rose-500" 
+                        stroke-width="10" 
+                        fill="transparent" 
+                        stroke-dasharray="659.73" 
+                        stroke-dashoffset="0"
+                        stroke-linecap="round"
+                    />
+                </svg>
+
+                <!-- 중앙 시간 정보 텍스트 -->
+                <div class="absolute flex flex-col items-center justify-center text-center">
+                    <span id="timer-display" class="text-5xl md:text-6xl font-extrabold tracking-tight tabular-nums select-none drop-shadow-sm transition-all duration-300">
+                        25:00
+                    </span>
+                    <span id="timer-status-text" class="text-xs uppercase tracking-[0.2em] font-semibold text-rose-500 mt-2 transition-all duration-300">
+                        DEEP FOCUS
+                    </span>
+                    <!-- 세션 사이클 카운터 소형 도트 -->
+                    <div id="session-dots" class="flex space-x-1.5 mt-3">
+                        <span class="w-2 h-2 rounded-full bg-slate-700"></span>
+                        <span class="w-2 h-2 rounded-full bg-slate-700"></span>
+                        <span class="w-2 h-2 rounded-full bg-slate-700"></span>
+                        <span class="w-2 h-2 rounded-full bg-slate-700"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 타이머 핵심 제어 버튼 그룹 -->
+            <div class="flex items-center justify-center space-x-4 w-full max-w-sm">
+                <!-- 초기화 버튼 -->
+                <button id="btn-reset" class="w-14 h-14 rounded-2xl bg-slate-800/80 text-slate-400 border border-slate-700/50 flex items-center justify-center hover:bg-slate-700/80 hover:text-slate-200 transition-all shadow-md btn-bounce" title="초기화">
+                    <i class="fa-solid fa-rotate-left text-lg"></i>
+                </button>
+
+                <!-- 시작 / 일시정지 메인 버튼 -->
+                <button id="btn-toggle" class="flex-grow h-16 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-lg flex items-center justify-center gap-3 transition-all shadow-lg shadow-rose-500/20 hover:shadow-rose-600/30 btn-bounce">
+                    <i id="btn-toggle-icon" class="fa-solid fa-play text-xl"></i>
+                    <span id="btn-toggle-text">집중 시작</span>
+                </button>
+
+                <!-- 스킵(건너뛰기) 버튼 -->
+                <button id="btn-skip" class="w-14 h-14 rounded-2xl bg-slate-800/80 text-slate-400 border border-slate-700/50 flex items-center justify-center hover:bg-slate-700/80 hover:text-slate-200 transition-all shadow-md btn-bounce" title="건너뛰기">
+                    <i class="fa-solid fa-forward-step text-lg"></i>
+                </button>
+            </div>
+
+        </section>
+
+        <!-- 오른쪽 열: 통계, 목표 설정 및 격려 보드 -->
+        <section class="w-full lg:w-[45%] flex flex-col gap-6">
+            
+            <!-- 사용자 집중 목표 설정 카드 -->
+            <div class="bg-slate-900/50 dark:bg-slate-950/20 border border-slate-800/80 rounded-2xl p-6 shadow-md glass-panel">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-400">
+                            <i class="fa-solid fa-sliders text-sm"></i>
+                        </div>
+                        <h3 class="text-sm font-semibold text-slate-200">목표 설정</h3>
+                    </div>
+                    <span id="goal-ratio" class="text-xs font-semibold bg-indigo-500/10 text-indigo-400 px-2.5 py-1 rounded-full">0/4 세션</span>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="flex flex-col">
+                        <div class="flex justify-between text-xs text-slate-400 mb-1.5">
+                            <span>하루 목표 완료 세션</span>
+                            <span id="goal-slider-val" class="font-bold text-slate-200">4회</span>
+                        </div>
+                        <input id="goal-slider" type="range" min="1" max="12" value="4" 
+                            class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500 transition-colors">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 오늘의 누적 통계 대시보드 카드 -->
+            <div class="bg-slate-900/50 dark:bg-slate-950/20 border border-slate-800/80 rounded-2xl p-6 shadow-md glass-panel">
+                <div class="flex items-center space-x-2 mb-4">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                        <i class="fa-solid fa-chart-simple text-sm"></i>
+                    </div>
+                    <h3 class="text-sm font-semibold text-slate-200">오늘의 학습 분석</h3>
+                </div>
+
+                <!-- 2컬럼 레이아웃 수치 지표 -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-slate-900/80 dark:bg-slate-900/30 border border-slate-800/50 p-4 rounded-xl">
+                        <p class="text-xs text-slate-400 mb-1">완료한 세션</p>
+                        <div class="flex items-baseline space-x-1">
+                            <span id="stats-count" class="text-2xl font-bold text-slate-100">0</span>
+                            <span class="text-xs text-slate-500">회</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-900/80 dark:bg-slate-900/30 border border-slate-800/50 p-4 rounded-xl">
+                        <p class="text-xs text-slate-400 mb-1">총 몰입 시간</p>
+                        <div class="flex items-baseline space-x-1">
+                            <span id="stats-time" class="text-2xl font-bold text-slate-100">0</span>
+                            <span class="text-xs text-slate-500">분</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 목표 진행률 게이지 바 -->
+                <div class="mt-5">
+                    <div class="flex justify-between items-center text-xs text-slate-400 mb-2">
+                        <span>오늘의 목표 달성률</span>
+                        <span id="progress-percent" class="font-bold text-slate-200">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-800 rounded-full h-2">
+                        <div id="progress-bar-inner" class="bg-gradient-to-r from-emerald-500 to-indigo-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 격려 / 팁 보드 카드 -->
+            <div class="bg-slate-900/50 dark:bg-slate-950/20 border border-slate-800/80 rounded-2xl p-6 shadow-md glass-panel flex-grow flex flex-col justify-center relative overflow-hidden">
+                <div class="absolute -right-6 -bottom-6 opacity-5 pointer-events-none">
+                    <i class="fa-solid fa-quote-right text-8xl text-slate-400"></i>
+                </div>
+                <p id="motivational-tag" class="text-[10px] uppercase tracking-wider font-extrabold text-rose-500 mb-2 transition-all duration-300">MESSAGE</p>
+                <h4 id="motivational-msg" class="text-sm md:text-base font-semibold leading-relaxed text-slate-300 transition-all duration-500">
+                    "첫 걸음을 떼는 것이 가장 중요합니다. 오늘 가벼운 집중으로 일과를 활성화해보세요!"
+                </h4>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- 하단 푸터 영역 -->
+    <footer class="w-full text-center py-6 border-t border-slate-900 dark:border-slate-950/40 text-xs text-slate-500 font-light z-10">
+        <p>© 2026 PomoFlow. Developed by Senior Frontend Specialist.</p>
+    </footer>
+
+    <!-- 실시간 동적 토스트 메시지 생성 레이아웃 -->
+    <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 flex flex-col gap-3 z-50 w-full max-w-sm px-4"></div>
+
+    <script>
+        // --- 1. 앱 전역 상태 변수 관리 ---
+        const MODES = {
+            focus: {
+                name: "집중",
+                duration: 25 * 60, // 25분
+                accentColor: "#F43F5E",
+                statusText: "DEEP FOCUS",
+                class: "focus"
+            },
+            short: {
+                name: "짧은 휴식",
+                duration: 5 * 60, // 5분
+                accentColor: "#10B981",
+                statusText: "SHORT BREAK",
+                class: "short"
+            },
+            long: {
+                name: "긴 휴식",
+                duration: 15 * 60, // 15분
+                accentColor: "#0EA5E9",
+                statusText: "LONG BREAK",
+                class: "long"
+            }
+        };
+
+        let currentMode = "focus";
+        let isPaused = true;
+        let timeLeft = MODES[currentMode].duration;
+        let totalDuration = MODES[currentMode].duration;
+        let timerInterval = null;
+        let consecutiveSessions = 0; // 4회 도달 시 긴 휴식 자동 전환을 위한 스택
+
+        // 사용자 목표 및 통계 데이터 객체
+        let stats = {
+            date: "",
+            completedCount: 0,
+            totalMinutes: 0
+        };
+        let targetSessions = 4; // 기본 일간 목표치
+
+        // 격려 메시지 리스트 (세션 완료 시 랜덤 출력)
+        const ENCOURAGEMENTS = [
+            "정말 대단합니다! 고요한 집중 끝에 달콤한 결과물이 다가오네요. 🚀",
+            "대단해요! 벌써 또 하나의 세션을 성공적으로 끝마쳤습니다! 🔥",
+            "이번에도 완벽한 몰입이었어요! 뇌에 충분한 휴식을 제공해 주세요. ☕",
+            "한 걸음 한 걸음 성장 중입니다. 수고한 자신에게 작은 칭찬을 건네보세요. 🍀",
+            "스스로 세운 약속을 지켰네요! 다음 집중도 충분히 잘 해내실 겁니다. 💪",
+            "집중력이 정상급입니다! 이 흐름을 놓치지 말고 알맞게 휴식을 취해봐요! ✨",
+            "오늘 당신의 노력이 내일의 큰 차이를 만들어냅니다. 자랑스러워해도 좋습니다! 🌟"
+        ];
+
+        // --- 2. 로컬 스토리지 데이터 관리 & 초기화 ---
+        function getTodayString() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        // 통계 정보를 로드하고 날짜 체크하여 자정 지난 데이터 리셋
+        function loadStats() {
+            const todayStr = getTodayString();
+            const rawData = localStorage.getItem("pomoflow_stats");
+            const rawTarget = localStorage.getItem("pomoflow_target");
+            const rawTheme = localStorage.getItem("pomoflow_theme");
+
+            if (rawTarget) {
+                targetSessions = parseInt(rawTarget, 10);
+                document.getElementById("goal-slider").value = targetSessions;
+                document.getElementById("goal-slider-val").textContent = `${targetSessions}회`;
+            }
+
+            // 테마 설정 복원
+            if (rawTheme) {
+                if (rawTheme === 'light') {
+                    document.documentElement.classList.remove('dark');
+                } else {
+                    document.documentElement.classList.add('dark');
+                }
+            }
+
+            if (rawData) {
+                const parsed = JSON.parse(rawData);
+                if (parsed.date === todayStr) {
+                    stats = parsed;
+                } else {
+                    // 자정이 지났으므로 통계 초기화
+                    stats = {
+                        date: todayStr,
+                        completedCount: 0,
+                        totalMinutes: 0
+                    };
+                    saveStats();
+                }
+            } else {
+                stats = {
+                    date: todayStr,
+                    completedCount: 0,
+                    totalMinutes: 0
+                };
+                saveStats();
+            }
+            updateStatsUI();
+        }
+
+        function saveStats() {
+            localStorage.setItem("pomoflow_stats", JSON.stringify(stats));
+            localStorage.setItem("pomoflow_target", targetSessions.toString());
+        }
+
+        // 화면 통계 컴포넌트 갱신
+        function updateStatsUI() {
+            document.getElementById("stats-count").textContent = stats.completedCount;
+            document.getElementById("stats-time").textContent = stats.totalMinutes;
+            document.getElementById("goal-ratio").textContent = `${stats.completedCount}/${targetSessions} 세션`;
+            
+            // 목표 달성 비율 계산
+            const percentage = Math.min(Math.round((stats.completedCount / targetSessions) * 100), 100);
+            document.getElementById("progress-percent").textContent = `${percentage}%`;
+            document.getElementById("progress-bar-inner").style.width = `${percentage}%`;
+        }
+
+        // --- 3. Web Audio API 신디사이저 부드러운 벨소리 구현 ---
+        function playSuccessSound() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                
+                const ctx = new AudioContext();
+                const now = ctx.currentTime;
+                
+                // 기분 좋은 성취감을 자아내는 C메이저 코드 기반 차임 아르페지오 사운드 생성
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                
+                notes.forEach((freq, index) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    
+                    osc.type = index === 3 ? "sine" : "triangle"; // 고음은 맑고 저음은 부드럽게 조합
+                    osc.frequency.setValueAtTime(freq, now + (index * 0.15));
+                    
+                    // 정교한 음량 감쇄 곡선 설정 (Bell Envelope)
+                    gain.gain.setValueAtTime(0.0001, now + (index * 0.15));
+                    gain.gain.linearRampToValueAtTime(0.15, now + (index * 0.15) + 0.05); // 짧은 어택
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + (index * 0.15) + 1.2); // 부드러운 릴리즈
+                    
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.start(now + (index * 0.15));
+                    osc.stop(now + (index * 0.15) + 1.3);
+                });
+            } catch (err) {
+                console.error("Web Audio 재생 실패:", err);
+            }
+        }
+
+        // --- 4. 테마 및 디자인 UI 유틸리티 기법 ---
+        function triggerToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            
+            const accentClass = type === "success" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400" : "border-rose-500/30 bg-rose-500/10 text-rose-400";
+            const icon = type === "success" ? "fa-circle-check" : "fa-bell";
+
+            toast.className = `flex items-center gap-3 px-4 py-3.5 rounded-xl border ${accentClass} backdrop-blur-md shadow-lg transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} text-lg"></i>
+                <div class="text-xs font-semibold leading-normal">${message}</div>
+            `;
+            
+            container.appendChild(toast);
+            
+            // 즉시 화면 진입 애니메이션
+            setTimeout(() => {
+                toast.classList.remove("translate-y-2", "opacity-0");
+            }, 50);
+
+            // 4.5초 뒤 제거 애니메이션
+            setTimeout(() => {
+                toast.classList.add("translate-y-2", "opacity-0");
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 4500);
+        }
+
+        // 테마 및 진행 세그먼트 도트 갱신
+        function updateSessionDots() {
+            const dotsContainer = document.getElementById("session-dots");
+            dotsContainer.innerHTML = "";
+            for (let i = 1; i <= 4; i++) {
+                const dot = document.createElement("span");
+                dot.className = `w-2 h-2 rounded-full transition-all duration-300 ${
+                    i <= consecutiveSessions 
+                        ? (currentMode === "focus" ? "bg-rose-500" : currentMode === "short" ? "bg-emerald-500" : "bg-sky-500") 
+                        : "bg-slate-700/60 dark:bg-slate-800"
+                }`;
+                dotsContainer.appendChild(dot);
+            }
+        }
+
+        // 각 모드 활성화 시 전체 레이아웃 색상 가중치 및 지표 즉시 교체
+        function switchMode(modeKey, autoStart = false) {
+            // 현재 활성화 타이머 제거
+            clearInterval(timerInterval);
+            timerInterval = null;
+            isPaused = true;
+            
+            currentMode = modeKey;
+            timeLeft = MODES[modeKey].duration;
+            totalDuration = MODES[modeKey].duration;
+
+            // 전체 UI 바인딩 대상 타겟 클래스 교체
+            const body = document.body;
+            const glowIndicator = document.getElementById("glow-indicator");
+            const progressCircle = document.getElementById("progress-circle");
+            const statusLabel = document.getElementById("timer-status-text");
+            const btnToggle = document.getElementById("btn-toggle");
+            const logoIcon = document.getElementById("logo-icon");
+            const motivationTag = document.getElementById("motivational-tag");
+
+            // 모든 탭 스타일 원복 및 활성 탭 하이라이트 부여
+            const tabs = {
+                focus: document.getElementById("tab-focus"),
+                short: document.getElementById("tab-short"),
+                long: document.getElementById("tab-long")
+            };
+
+            // 기본 텍스트 클래스 초기화
+            Object.keys(tabs).forEach(k => {
+                tabs[k].className = "flex-1 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200";
+            });
+
+            // 선택된 테마 스타일 전반 업데이트
+            if (modeKey === "focus") {
+                tabs.focus.className = "flex-1 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2 text-rose-500 bg-rose-500/10 shadow-sm border border-rose-500/20";
+                
+                body.className = "bg-[#0F080A] text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden transition-colors duration-500";
+                glowIndicator.className = "absolute inset-0 rounded-full transition-all duration-500 glow-pulse bg-rose-500/15 blur-xl";
+                progressCircle.className = "progress-ring__circle stroke-rose-500";
+                statusLabel.textContent = MODES.focus.statusText;
+                statusLabel.className = "text-xs uppercase tracking-[0.2em] font-semibold text-rose-500 mt-2 transition-all duration-300";
+                
+                btnToggle.className = "flex-grow h-16 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-lg flex items-center justify-center gap-3 transition-all shadow-lg shadow-rose-500/20 hover:shadow-rose-600/30 btn-bounce";
+                logoIcon.className = "w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-500 transition-colors duration-500";
+                logoIcon.innerHTML = `<i class="fa-solid fa-brain text-lg"></i>`;
+                motivationTag.className = "text-[10px] uppercase tracking-wider font-extrabold text-rose-500 mb-2 transition-all duration-300";
+            } else if (modeKey === "short") {
+                tabs.short.className = "flex-1 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2 text-emerald-500 bg-emerald-500/10 shadow-sm border border-emerald-500/20";
+                
+                body.className = "bg-[#030D0A] text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden transition-colors duration-500";
+                glowIndicator.className = "absolute inset-0 rounded-full transition-all duration-500 glow-pulse bg-emerald-500/15 blur-xl";
+                progressCircle.className = "progress-ring__circle stroke-emerald-500";
+                statusLabel.textContent = MODES.short.statusText;
+                statusLabel.className = "text-xs uppercase tracking-[0.2em] font-semibold text-emerald-500 mt-2 transition-all duration-300";
+                
+                btnToggle.className = "flex-grow h-16 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-lg flex items-center justify-center gap-3 transition-all shadow-lg shadow-emerald-500/20 hover:shadow-emerald-600/30 btn-bounce";
+                logoIcon.className = "w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 transition-colors duration-500";
+                logoIcon.innerHTML = `<i class="fa-solid fa-mug-hot text-lg"></i>`;
+                motivationTag.className = "text-[10px] uppercase tracking-wider font-extrabold text-emerald-500 mb-2 transition-all duration-300";
+            } else if (modeKey === "long") {
+                tabs.long.className = "flex-1 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 flex items-center justify-center gap-2 text-sky-500 bg-sky-500/10 shadow-sm border border-sky-500/20";
+                
+                body.className = "bg-[#040C14] text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden transition-colors duration-500";
+                glowIndicator.className = "absolute inset-0 rounded-full transition-all duration-500 glow-pulse bg-sky-500/15 blur-xl";
+                progressCircle.className = "progress-ring__circle stroke-sky-500";
+                statusLabel.textContent = MODES.long.statusText;
+                statusLabel.className = "text-xs uppercase tracking-[0.2em] font-semibold text-sky-500 mt-2 transition-all duration-300";
+                
+                btnToggle.className = "flex-grow h-16 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-semibold text-lg flex items-center justify-center gap-3 transition-all shadow-lg shadow-sky-500/20 hover:shadow-sky-600/30 btn-bounce";
+                logoIcon.className = "w-10 h-10 rounded-xl bg-sky-500/10 flex items-center justify-center text-sky-400 transition-colors duration-500";
+                logoIcon.innerHTML = `<i class="fa-solid fa-couch text-lg"></i>`;
+                motivationTag.className = "text-[10px] uppercase tracking-wider font-extrabold text-sky-500 mb-2 transition-all duration-300";
+            }
+
+            // 타이머 디스플레이 정렬 및 토글 UI 변경사항 전파
+            updateDisplay();
+            updateSessionDots();
+            updateToggleBtnUI();
+
+            if (autoStart) {
+                startTimer();
+            }
+        }
+
+        // --- 5. 타이머 제어 핵심 비즈니스 로직 ---
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const timeStr = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            
+            // 중앙 숫자 갱신
+            document.getElementById("timer-display").textContent = timeStr;
+            
+            // 웹 브라우저 탭 타이틀 상호 작용 업데이트
+            const emoji = currentMode === "focus" ? "🍅" : currentMode === "short" ? "☕" : "💤";
+            const modeName = MODES[currentMode].name;
+            document.title = `${timeStr} | ${modeName} 중 ${emoji}`;
+
+            // 원형 SVG 프로그레스 오프셋 연산
+            // 반지름이 105이므로, 총 둘레 길이는 2 * Math.PI * 105 = 659.734
+            const circle = document.getElementById("progress-circle");
+            const strokeDash = 659.73;
+            const percent = timeLeft / totalDuration;
+            const offset = strokeDash * (1 - percent);
+            circle.style.strokeDashoffset = offset;
+        }
+
+        function updateToggleBtnUI() {
+            const icon = document.getElementById("btn-toggle-icon");
+            const text = document.getElementById("btn-toggle-text");
+            
+            if (isPaused) {
+                icon.className = "fa-solid fa-play text-xl animate-none";
+                text.textContent = currentMode === "focus" ? "집중 시작" : "휴식 시작";
+            } else {
+                icon.className = "fa-solid fa-pause text-xl";
+                text.textContent = "일시 정지";
+            }
+        }
+
+        function toggleTimer() {
+            if (isPaused) {
+                startTimer();
+            } else {
+                pauseTimer();
+            }
+        }
+
+        function startTimer() {
+            isPaused = false;
+            updateToggleBtnUI();
+            
+            // 이전 진행 중이던 인터벌 안전 제거
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateDisplay();
+                } else {
+                    // 타이머 사이클이 완료되었을 시의 콜백 호출
+                    handleModeComplete();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            isPaused = true;
+            clearInterval(timerInterval);
+            timerInterval = null;
+            updateToggleBtnUI();
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timeLeft = MODES[currentMode].duration;
+            updateDisplay();
+        }
+
+        // 세션 완료 처리
+        function handleModeComplete() {
+            pauseTimer();
+            playSuccessSound();
+
+            if (currentMode === "focus") {
+                stats.completedCount++;
+                stats.totalMinutes += Math.round(MODES.focus.duration / 60);
+                saveStats();
+                updateStatsUI();
+
+                consecutiveSessions++;
+
+                // 무작위 격려 코멘트 추첨 반영
+                const randomMsg = ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
+                document.getElementById("motivational-msg").textContent = `"${randomMsg.replace("{count}", stats.completedCount)}"`;
+
+                if (consecutiveSessions >= 4) {
+                    // 4회 성공적으로 마치면 긴 휴식 활성화
+                    consecutiveSessions = 0;
+                    triggerToast("집중 세션 4회 완료! 긴 휴식 시간입니다 🎉", "success");
+                    setTimeout(() => switchMode("long", true), 1000);
+                } else {
+                    // 기본 짧은 휴식 전환
+                    triggerToast("몰입 완료! 잘 준비된 휴식을 즐겨보세요 👋", "success");
+                    setTimeout(() => switchMode("short", true), 1000);
+                }
+            } else {
+                // 휴식 세션 완료 시 집중 세션 복원
+                triggerToast("휴식 종료! 다시 집중해볼까요? 🍅", "success");
+                setTimeout(() => switchMode("focus", true), 1000);
+            }
+        }
+
+        // --- 6. 이벤트 통합 바인딩 및 부가 편의성 조작 ---
+        document.getElementById("btn-toggle").addEventListener("click", toggleTimer);
+        document.getElementById("btn-reset").addEventListener("click", resetTimer);
+        document.getElementById("btn-skip").addEventListener("click", () => {
+            if (confirm("현재 단계를 정말로 건너뛰시겠습니까?")) {
+                handleModeComplete();
+            }
+        });
+
+        // 일일 세션 목표 슬라이더 컨트롤러
+        const goalSlider = document.getElementById("goal-slider");
+        goalSlider.addEventListener("input", (e) => {
+            targetSessions = parseInt(e.target.value, 10);
+            document.getElementById("goal-slider-val").textContent = `${targetSessions}회`;
+            saveStats();
+            updateStatsUI();
+        });
+
+        // 다크/라이트 모드 완전 제어
+        const themeToggle = document.getElementById("theme-toggle");
+        themeToggle.addEventListener("click", () => {
+            const isDark = document.documentElement.classList.toggle("dark");
+            localStorage.setItem("pomoflow_theme", isDark ? "dark" : "light");
+            triggerToast(`테마가 ${isDark ? '다크' : '라이트'} 모드로 전환되었습니다.`, "success");
+        });
+
+        // 초기 앱 마운트 진행
+        window.addEventListener("DOMContentLoaded", () => {
+            loadStats();
+            switchMode("focus");
+        });
+    </script>
+</body>
+</html>
